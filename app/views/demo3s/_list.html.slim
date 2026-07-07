@@ -14,7 +14,7 @@
           td = text_area_tag "demo3[body]", nil, form: form_id, class: "form-control crud-inline-input", rows: 2
           td = check_box_tag "demo3[active]", "1", false, form: form_id, class: "form-check-input"
           td.crud-table-actions
-            = form_with model: Demo3.new, url: demo3s_path, id: form_id, class: "d-inline" do |form|
+            = form_with model: Demo3.new, url: demo3s_path(request.query_parameters), id: form_id, class: "d-inline" do |form|
               = form.button class: "btn btn-sm btn-primary" do
                 i.fa-solid.fa-plus.me-1
                 | Add
@@ -29,10 +29,10 @@
               = check_box_tag "demo3[active]", "1", demo3.active, form: form_id, class: "form-check-input"
             td.crud-table-actions
               .d-flex.gap-1
-                = form_with model: demo3, id: form_id, class: "d-inline" do
+                = form_with model: demo3, url: demo3_path(demo3, request.query_parameters), id: form_id, class: "d-inline" do
                   = button_tag type: "submit", class: "btn btn-sm btn-outline-primary", title: "Save" do
                     i.fa-solid.fa-floppy-disk
-                = link_to demo3, class: "btn btn-sm btn-outline-danger", data: { turbo_method: :delete, turbo_confirm: "Delete this item?" }, title: "Delete" do
+                = link_to demo3_path(demo3, request.query_parameters), class: "btn btn-sm btn-outline-danger", data: { turbo_method: :delete, turbo_confirm: "Delete this item?" }, title: "Delete" do
                   i.fa-regular.fa-trash-can
         - if demo3s.empty?
           tr

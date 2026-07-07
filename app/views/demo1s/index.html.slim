@@ -3,7 +3,7 @@
 .container.crud-page
   .d-flex.align-items-center.justify-content-between.mb-3
     h1.h3.mb-0 Demo1s
-    = link_to new_demo1_path, class: "btn btn-primary" do
+    = link_to new_demo1_path(request.query_parameters), class: "btn btn-primary" do
       i.fa-solid.fa-plus.me-1
       | New
 

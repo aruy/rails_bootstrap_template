@@ -1,4 +1,5 @@
-= form_with model: <%= singular_name %> do |form|
+- form_url = <%= singular_name %>.persisted? ? <%= singular_name %>_path(<%= singular_name %>, request.query_parameters) : <%= plural_name %>_path(request.query_parameters)
+= form_with model: <%= singular_name %>, url: form_url do |form|
   - if <%= singular_name %>.errors.any?
     .alert.alert-danger
       ul.mb-0

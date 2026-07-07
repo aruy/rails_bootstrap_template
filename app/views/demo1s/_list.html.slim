@@ -15,11 +15,11 @@
             td = demo1.active
             td.crud-table-actions
               .btn-group
-                = link_to demo1, class: "btn btn-sm btn-outline-secondary", title: "Show" do
+                = link_to demo1_path(demo1, request.query_parameters), class: "btn btn-sm btn-outline-secondary", title: "Show" do
                   i.fa-regular.fa-eye
-                = link_to edit_demo1_path(demo1), class: "btn btn-sm btn-outline-primary", title: "Edit" do
+                = link_to edit_demo1_path(demo1, request.query_parameters), class: "btn btn-sm btn-outline-primary", title: "Edit" do
                   i.fa-regular.fa-pen-to-square
-                = link_to demo1, class: "btn btn-sm btn-outline-danger", data: { turbo_method: :delete, turbo_confirm: "Delete this item?" }, title: "Delete" do
+                = link_to demo1_path(demo1, request.query_parameters), class: "btn btn-sm btn-outline-danger", data: { turbo_method: :delete, turbo_confirm: "Delete this item?" }, title: "Delete" do
                   i.fa-regular.fa-trash-can
         - if demo1s.empty?
           tr

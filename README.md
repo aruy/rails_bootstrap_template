@@ -287,6 +287,64 @@ end
 
 ひな形として広めに許可しています。実アプリで検索対象を制限したい場合は、各modelでこの2つのmethodをoverrideしてください。
 
+## ページ番号と検索条件の引き継ぎ
+
+Pagyのページ番号とRansackの検索条件はURL queryに入ります。
+
+例:
+
+```text
+/demo2?page=2&q[title_or_body_cont]=sample&q[active_eq]=true
+```
+
+この状態で編集、削除、モーダル表示、一覧上保存を行う場合、リンク先やフォーム送信先にも同じqueryを付けておかないと、Turbo Stream更新時にcontroller側の`load_demoXs`が1ページ目・検索条件なしで一覧を再取得してしまいます。
+
+そのため、このテンプレートでは一覧上のリンクやフォームURLに`request.query_parameters`を渡しています。
+
+例:
+
+```slim
+= link_to edit_demo2_path(demo2, request.query_parameters), data: { modal_trigger: true }
+
+- form_url = demo2.persisted? ? demo2_path(demo2, request.query_parameters) : demo2s_path(request.query_parameters)
+= form_with model: demo2, url: form_url do |form|
+```
+
+Demo3のような一覧上編集でも同じです。
+
+```slim
+= form_with model: demo3, url: demo3_path(demo3, request.query_parameters)
+= link_to demo3_path(demo3, request.query_parameters), data: { turbo_method: :delete }
+```
+
+この設計により、2ページ目で保存した後も2ページ目の一覧partialが返り、検索中に保存・削除しても検索条件が維持されます。
+
+さらに、controllerの`load_demoXs`では共通の`pagy_index_options`を使います。
+
+```ruby
+@pagy, @demo2s = pagy(:offset, @q.result.order(created_at: :desc), **pagy_index_options(demo2s_path))
+```
+
+`pagy_index_options`は`ApplicationController`にあります。
+
+```ruby
+def pagy_index_options(path)
+  {
+    limit: 10,
+    path: path,
+    querify: lambda { |query_params|
+      query_params.select! { |key, _value| %w[page q].include?(key.to_s) }
+    }
+  }
+end
+```
+
+`path:`はページャのリンク先を一覧URLに固定します。
+Turbo Stream更新時のrequest pathは`/demo2/:id`のようなmember URLになることがあるため、`path:`を指定しないと、更新後に描画されたページャがmember URLを基準にリンクを作り、次のページ遷移がshow画面へ向かう原因になります。
+
+`querify:`はページャURLに残すqueryを`page`と`q`だけに絞ります。
+PATCH/POSTのrequestには`demo2[title]`のようなフォーム送信値も含まれるため、そのままだとページャURLに保存フォームの値が混入します。
+
 ## JavaScriptとCSS
 
 ### `app/javascript/application.js`

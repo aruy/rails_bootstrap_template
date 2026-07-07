@@ -13,6 +13,6 @@
   button.btn.btn-outline-secondary type="button" data-bs-dismiss="modal"
     i.fa-solid.fa-xmark.me-1
     | Close
-  = link_to edit_demo2_path(@demo2), class: "btn btn-primary", data: { modal_trigger: true } do
+  = link_to edit_demo2_path(@demo2, request.query_parameters), class: "btn btn-primary", data: { modal_trigger: true } do
     i.fa-regular.fa-pen-to-square.me-1
     | Edit

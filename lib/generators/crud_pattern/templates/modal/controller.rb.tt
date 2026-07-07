@@ -23,7 +23,7 @@ class <%= plural_name.camelize %>Controller < ApplicationController
 
     if @<%= singular_name %>.save
       respond_to do |format|
-        format.html { redirect_to <%= plural_name %>_path, notice: "<%= class_name %> was successfully created." }
+        format.html { redirect_to <%= plural_name %>_path(request.query_parameters), notice: "<%= class_name %> was successfully created." }
         format.turbo_stream do
           load_<%= plural_name %>
           flash.now[:notice] = "<%= class_name %> was successfully created."
@@ -40,7 +40,7 @@ class <%= plural_name.camelize %>Controller < ApplicationController
   def update
     if @<%= singular_name %>.update(<%= singular_name %>_params)
       respond_to do |format|
-        format.html { redirect_to <%= plural_name %>_path, notice: "<%= class_name %> was successfully updated." }
+        format.html { redirect_to <%= plural_name %>_path(request.query_parameters), notice: "<%= class_name %> was successfully updated." }
         format.turbo_stream do
           load_<%= plural_name %>
           flash.now[:notice] = "<%= class_name %> was successfully updated."
@@ -57,7 +57,7 @@ class <%= plural_name.camelize %>Controller < ApplicationController
   def destroy
     @<%= singular_name %>.destroy!
     respond_to do |format|
-      format.html { redirect_to <%= plural_name %>_path, notice: "<%= class_name %> was successfully deleted.", status: :see_other }
+      format.html { redirect_to <%= plural_name %>_path(request.query_parameters), notice: "<%= class_name %> was successfully deleted.", status: :see_other }
       format.turbo_stream do
         load_<%= plural_name %>
         flash.now[:notice] = "<%= class_name %> was successfully deleted."
@@ -73,7 +73,7 @@ class <%= plural_name.camelize %>Controller < ApplicationController
 
     def load_<%= plural_name %>
       @q = <%= class_name %>.ransack(params[:q])
-      @pagy, @<%= plural_name %> = pagy(:offset, @q.result.order(created_at: :desc), limit: 10)
+      @pagy, @<%= plural_name %> = pagy(:offset, @q.result.order(created_at: :desc), **pagy_index_options(<%= plural_name %>_path))
     end
 
     def <%= singular_name %>_params

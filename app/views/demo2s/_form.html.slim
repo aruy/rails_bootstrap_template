@@ -1,4 +1,5 @@
-= form_with model: demo2 do |form|
+- form_url = demo2.persisted? ? demo2_path(demo2, request.query_parameters) : demo2s_path(request.query_parameters)
+= form_with model: demo2, url: form_url do |form|
   - if demo2.errors.any?
     .alert.alert-danger
       ul.mb-0

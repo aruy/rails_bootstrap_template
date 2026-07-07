@@ -10,7 +10,7 @@ class Demo3sController < ApplicationController
 
     if @demo3.save
       respond_to do |format|
-        format.html { redirect_to demo3s_path, notice: "Demo3 was successfully created." }
+        format.html { redirect_to demo3s_path(request.query_parameters), notice: "Demo3 was successfully created." }
         format.turbo_stream do
           load_demo3s
           flash.now[:notice] = "Demo3 was successfully created."
@@ -25,7 +25,7 @@ class Demo3sController < ApplicationController
   def update
     if @demo3.update(demo3_params)
       respond_to do |format|
-        format.html { redirect_to demo3s_path, notice: "Demo3 was successfully updated." }
+        format.html { redirect_to demo3s_path(request.query_parameters), notice: "Demo3 was successfully updated." }
         format.turbo_stream do
           load_demo3s
           flash.now[:notice] = "Demo3 was successfully updated."
@@ -40,7 +40,7 @@ class Demo3sController < ApplicationController
   def destroy
     @demo3.destroy!
     respond_to do |format|
-      format.html { redirect_to demo3s_path, notice: "Demo3 was successfully deleted.", status: :see_other }
+      format.html { redirect_to demo3s_path(request.query_parameters), notice: "Demo3 was successfully deleted.", status: :see_other }
       format.turbo_stream do
         load_demo3s
         flash.now[:notice] = "Demo3 was successfully deleted."
@@ -56,7 +56,7 @@ class Demo3sController < ApplicationController
 
     def load_demo3s
       @q = Demo3.ransack(params[:q])
-      @pagy, @demo3s = pagy(:offset, @q.result.order(created_at: :desc), limit: 10)
+      @pagy, @demo3s = pagy(:offset, @q.result.order(created_at: :desc), **pagy_index_options(demo3s_path))
     end
 
     def demo3_params

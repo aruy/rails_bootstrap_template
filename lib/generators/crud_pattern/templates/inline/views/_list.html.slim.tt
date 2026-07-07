@@ -14,7 +14,7 @@
           td = <%= inline_new_field_input(attribute) %>
 <% end -%>
           td.crud-table-actions
-            = form_with model: <%= class_name %>.new, url: <%= plural_name %>_path, id: form_id, class: "d-inline" do |form|
+            = form_with model: <%= class_name %>.new, url: <%= plural_name %>_path(request.query_parameters), id: form_id, class: "d-inline" do |form|
               = form.button class: "btn btn-sm btn-primary" do
                 i.fa-solid.fa-plus.me-1
                 | Add
@@ -27,10 +27,10 @@
 <% end -%>
             td.crud-table-actions
               .d-flex.gap-1
-                = form_with model: <%= singular_name %>, id: form_id, class: "d-inline" do
+                = form_with model: <%= singular_name %>, url: <%= singular_name %>_path(<%= singular_name %>, request.query_parameters), id: form_id, class: "d-inline" do
                   = button_tag type: "submit", class: "btn btn-sm btn-outline-primary", title: "Save" do
                     i.fa-solid.fa-floppy-disk
-                = link_to <%= singular_name %>, class: "btn btn-sm btn-outline-danger", data: { turbo_method: :delete, turbo_confirm: "Delete this item?" }, title: "Delete" do
+                = link_to <%= singular_name %>_path(<%= singular_name %>, request.query_parameters), class: "btn btn-sm btn-outline-danger", data: { turbo_method: :delete, turbo_confirm: "Delete this item?" }, title: "Delete" do
                   i.fa-regular.fa-trash-can
         - if <%= plural_name %>.empty?
           tr
