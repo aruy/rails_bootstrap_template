@@ -11,7 +11,10 @@ class ApplicationController < ActionController::Base
         limit: 10,
         path: path,
         querify: lambda { |query_params|
-          query_params.select! { |key, _value| %w[page q].include?(key.to_s) }
+          (request.request_parameters.keys + request.path_parameters.keys).each do |key|
+            query_params.delete(key)
+            query_params.delete(key.to_s)
+          end
         }
       }
     end

@@ -8,16 +8,48 @@ import "bootstrap";
 import "./styles/main.css";
 
 import { library, dom } from "@fortawesome/fontawesome-svg-core";
-import { fas } from "@fortawesome/free-solid-svg-icons";
-import { far } from "@fortawesome/free-regular-svg-icons";
-import { fab } from "@fortawesome/free-brands-svg-icons";
+import {
+  faArrowLeft,
+  faFloppyDisk,
+  faListCheck,
+  faMagnifyingGlass,
+  faPlus,
+  faRotateLeft,
+  faTableCellsLarge,
+  faXmark,
+} from "@fortawesome/free-solid-svg-icons";
+import {
+  faEye,
+  faFileLines,
+  faPenToSquare,
+  faTrashCan,
+  faWindowRestore,
+} from "@fortawesome/free-regular-svg-icons";
 
-library.add(fas, far, fab);
+library.add(
+  faArrowLeft,
+  faEye,
+  faFileLines,
+  faFloppyDisk,
+  faListCheck,
+  faMagnifyingGlass,
+  faPenToSquare,
+  faPlus,
+  faRotateLeft,
+  faTableCellsLarge,
+  faTrashCan,
+  faWindowRestore,
+  faXmark,
+);
 dom.watch();
 
 Turbo.StreamActions.close_modal = function () {
-  const modalControllerElement = document.getElementById("shared-modal-controller");
-  const controller = window.Stimulus.getControllerForElementAndIdentifier(modalControllerElement, "modal");
+  const targetId = this.getAttribute("target") || "shared-modal";
+  const modal = document.getElementById(targetId);
+  const modalControllerElement = modal?.closest("[data-controller~='modal']");
+  const controller = modalControllerElement
+    ? window.Stimulus.getControllerForElementAndIdentifier(modalControllerElement, "modal")
+    : null;
 
   if (controller) {
     controller.close();

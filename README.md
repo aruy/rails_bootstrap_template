@@ -333,7 +333,10 @@ def pagy_index_options(path)
     limit: 10,
     path: path,
     querify: lambda { |query_params|
-      query_params.select! { |key, _value| %w[page q].include?(key.to_s) }
+      (request.request_parameters.keys + request.path_parameters.keys).each do |key|
+        query_params.delete(key)
+        query_params.delete(key.to_s)
+      end
     }
   }
 end
@@ -342,8 +345,9 @@ end
 `path:`はページャのリンク先を一覧URLに固定します。
 Turbo Stream更新時のrequest pathは`/demo2/:id`のようなmember URLになることがあるため、`path:`を指定しないと、更新後に描画されたページャがmember URLを基準にリンクを作り、次のページ遷移がshow画面へ向かう原因になります。
 
-`querify:`はページャURLに残すqueryを`page`と`q`だけに絞ります。
+`querify:`はページャURLからrequest body由来の値とpath parameter由来の値を除外します。
 PATCH/POSTのrequestには`demo2[title]`のようなフォーム送信値も含まれるため、そのままだとページャURLに保存フォームの値が混入します。
+一方で、URL queryとして渡された`q`や将来追加する`status`、`tab`のようなGET条件は残るため、汎用テンプレートとして拡張しやすくしています。
 
 ## JavaScriptとCSS
 
@@ -377,9 +381,12 @@ Bootstrap CSSはRailsの`app/assets/stylesheets`ではなく、`app/javascript`�
 Font Awesome:
 
 ```js
-library.add(fas, far, fab);
+library.add(faPlus, faEye, faPenToSquare, faTrashCan);
 dom.watch();
 ```
+
+使うアイコンだけをimportして`library.add`します。
+`fas`や`far`を丸ごと登録するとbundleが大きくなるため、このテンプレートでは明示的なアイコン登録にしています。
 
 これによりSlim内で以下のように書けます。
 
@@ -419,7 +426,6 @@ Stimulus controllerの登録ファイルです。
 
 登録しているcontroller:
 
-- `hello`
 - `modal`
 - `toast`
 
@@ -716,7 +722,8 @@ Demo1のcontrollerです。
 
 ```ruby
 def load_demo1s
-  @pagy, @demo1s = pagy(:offset, Demo1.order(created_at: :desc), limit: 10)
+  @q = Demo1.ransack(params[:q])
+  @pagy, @demo1s = pagy(:offset, @q.result.order(created_at: :desc), **pagy_index_options(demo1s_path))
 end
 ```
 

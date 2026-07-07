@@ -21,7 +21,7 @@ export default class extends Controller {
   }
 
   handleDocumentClick(event) {
-    const trigger = event.target.closest("[data-modal-trigger]");
+    const trigger = event.target.closest("a[data-modal-trigger]");
 
     if (!trigger) return;
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
