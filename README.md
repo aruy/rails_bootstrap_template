@@ -447,15 +447,15 @@ esbuildの出力先です。
 
 ## Layoutと共通partial
 
-### `app/views/layouts/application.html.erb`
+### `app/views/layouts/application.html.slim`
 
 全画面共通layoutです。
 
 重要な読み込み:
 
-```erb
-<%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
-<%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
+```slim
+= stylesheet_link_tag "application", "data-turbo-track": "reload"
+= javascript_include_tag "application", "data-turbo-track": "reload", type: "module"
 ```
 
 CSSは`app/assets/builds/application.css`を読みます。
@@ -463,15 +463,13 @@ JSは`app/assets/builds/application.js`を読みます。
 
 body:
 
-```erb
-<body data-controller="modal">
-  <%= render "shared/navbar" %>
-  <%= render "shared/flash_message" %>
-  <%= render "shared/modal" %>
-  <main id="main_content">
-    <%= yield %>
-  </main>
-</body>
+```slim
+body data-controller="modal"
+  = render "shared/navbar"
+  = render "shared/flash_message"
+  = render "shared/modal"
+  main#main_content
+    = yield
 ```
 
 ポイント:
