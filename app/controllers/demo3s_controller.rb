@@ -55,7 +55,8 @@ class Demo3sController < ApplicationController
     end
 
     def load_demo3s
-      @pagy, @demo3s = pagy(:offset, Demo3.order(created_at: :desc), limit: 10)
+      @q = Demo3.ransack(params[:q])
+      @pagy, @demo3s = pagy(:offset, @q.result.order(created_at: :desc), limit: 10)
     end
 
     def demo3_params

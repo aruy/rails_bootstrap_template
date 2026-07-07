@@ -120,5 +120,30 @@ module CrudPattern
           %(text_field_tag "#{name}", nil, form: form_id, class: "form-control crud-inline-input")
         end
       end
+
+      def searchable_attributes
+        generated_attributes.select { |attribute| %i[string text].include?(attribute.type) }
+      end
+
+      def keyword_predicate
+        attributes = searchable_attributes.presence || generated_attributes.first(1)
+        "#{attributes.map(&:name).join("_or_")}_cont"
+      end
+
+      def keyword_label
+        searchable_attributes.presence&.map { |attribute| attribute.name.humanize }&.join(" / ") || generated_attributes.first.name.humanize
+      end
+
+      def active_predicate
+        boolean_attribute ? ":#{boolean_attribute.name}_eq" : "nil"
+      end
+
+      def active_label
+        boolean_attribute&.name&.humanize || "Active"
+      end
+
+      def boolean_attribute
+        @boolean_attribute ||= generated_attributes.find { |attribute| attribute.type == :boolean }
+      end
   end
 end

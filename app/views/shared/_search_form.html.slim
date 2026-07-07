@@ -1,0 +1,23 @@
+= form_with url: url, scope: :q, method: :get, class: "row g-2 align-items-end mb-3", data: { turbo_frame: "_top" } do |form|
+= form_with url: url, scope: :q, method: :get, class: "row g-2 align-items-end mb-3", data: { turbo_frame: "_top" } do |form|
+  - keyword_predicate = local_assigns.fetch(:keyword_predicate)
+  - keyword_label = local_assigns.fetch(:keyword_label, "Keyword")
+  - keyword_value = q.public_send(keyword_predicate) if q.respond_to?(keyword_predicate)
+  - active_predicate = local_assigns[:active_predicate]
+  - active_label = local_assigns.fetch(:active_label, "Active")
+  - active_value = q.public_send(active_predicate) if active_predicate && q.respond_to?(active_predicate)
+  .col-12.col-md-6
+    = form.label keyword_predicate, keyword_label, class: "form-label"
+    = form.search_field keyword_predicate, value: keyword_value, class: "form-control", placeholder: "Search keyword"
+  - if active_predicate
+    .col-12.col-md-3
+      = form.label active_predicate, active_label, class: "form-label"
+      = form.select active_predicate, [["All", ""], ["Yes", true], ["No", false]], { selected: active_value }, class: "form-select"
+  .col-12.col-md-auto
+    = form.button class: "btn btn-outline-primary w-100" do
+      i.fa-solid.fa-magnifying-glass.me-1
+      | Search
+  .col-12.col-md-auto
+    = link_to url, class: "btn btn-outline-secondary w-100" do
+      i.fa-solid.fa-rotate-left.me-1
+      | Reset

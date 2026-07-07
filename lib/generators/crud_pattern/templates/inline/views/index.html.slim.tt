@@ -4,4 +4,5 @@
   .d-flex.align-items-center.justify-content-between.mb-3
     h1.h3.mb-0 <%= plural_name.titleize %>
 
+  = render "shared/search_form", q: @q, url: <%= plural_name %>_path, keyword_predicate: :<%= keyword_predicate %>, keyword_label: "<%= keyword_label %>", active_predicate: <%= active_predicate %>, active_label: "<%= active_label %>"
   = render "list", <%= plural_name %>: @<%= plural_name %>, pagy: @pagy

@@ -72,7 +72,8 @@ class <%= plural_name.camelize %>Controller < ApplicationController
     end
 
     def load_<%= plural_name %>
-      @pagy, @<%= plural_name %> = pagy(:offset, <%= class_name %>.order(created_at: :desc), limit: 10)
+      @q = <%= class_name %>.ransack(params[:q])
+      @pagy, @<%= plural_name %> = pagy(:offset, @q.result.order(created_at: :desc), limit: 10)
     end
 
     def <%= singular_name %>_params

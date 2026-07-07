@@ -4,4 +4,5 @@
   .d-flex.align-items-center.justify-content-between.mb-3
     h1.h3.mb-0 Demo3s
 
+  = render "shared/search_form", q: @q, url: demo3s_path, keyword_predicate: :title_or_body_cont, keyword_label: "Title / Body", active_predicate: :active_eq, active_label: "Active"
   = render "list", demo3s: @demo3s, pagy: @pagy

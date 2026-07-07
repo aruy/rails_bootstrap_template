@@ -106,6 +106,7 @@ Ruby gemの依存関係を定義します。
 - `rails`: Rails本体
 - `slim` / `slim-rails`: viewをSlimで書くため
 - `pagy`: 一覧の改ページ
+- `ransack`: 一覧の検索
 - `bootstrap_form`: Bootstrap向けフォーム補助。現状demoでは標準`form_with`中心
 - `active_link_to`: activeなリンク生成に使える。現状Navbarは素の`link_to`
 - `requestjs-rails`: 必要に応じてTurbo/JS連携に使える
@@ -217,6 +218,24 @@ include Pagy::NumericHelpers
 
 `app/views/shared/_pagination.html.slim`で`bootstrap_series_nav`を使うために必要です。
 
+### `app/models/application_record.rb`
+
+全modelの親です。
+
+このテンプレートではRansack 4系に必要な検索許可設定をここへ置いています。
+
+```ruby
+def self.ransackable_attributes(_auth_object = nil)
+  column_names
+end
+
+def self.ransackable_associations(_auth_object = nil)
+  reflect_on_all_associations.map { |association| association.name.to_s }
+end
+```
+
+すべてのカラムと関連を検索対象として許可する設定です。ひな形では扱いやすさを優先していますが、本番アプリでは必要な属性だけに絞る判断もしてください。
+
 ### `config/initializers/pagy.rb`
 
 Pagyの読み込みと初期設定です。
@@ -234,6 +253,39 @@ Pagy::OPTIONS[:limit] = 10
 - Pagy 43系では`pagy(:offset, collection, ...)`形式を使う
 - Bootstrap用のページャは`bootstrap_series_nav`
 - 一覧は基本10件ごとに表示
+
+## Ransack検索
+
+各一覧画面にはRansack検索フォームがあります。
+
+実働demoの検索条件:
+
+- keyword: `title_or_body_cont`
+- boolean: `active_eq`
+
+URL例:
+
+```text
+/demo1?q[title_or_body_cont]=sample&q[active_eq]=true
+/demo2?q[title_or_body_cont]=sample&q[active_eq]=false
+/demo3?q[title_or_body_cont]=sample
+```
+
+検索フォームはGETで送信します。検索条件がURL queryに残るため、ブラウザバック、URL共有、Pagyのページ遷移と相性がよいです。
+
+Ransack 4系では検索可能な属性をmodel側で許可する必要があります。このテンプレートでは`ApplicationRecord`で全model共通の許可設定をしています。
+
+```ruby
+def self.ransackable_attributes(_auth_object = nil)
+  column_names
+end
+
+def self.ransackable_associations(_auth_object = nil)
+  reflect_on_all_associations.map { |association| association.name.to_s }
+end
+```
+
+ひな形として広めに許可しています。実アプリで検索対象を制限したい場合は、各modelでこの2つのmethodをoverrideしてください。
 
 ## JavaScriptとCSS
 
@@ -516,6 +568,40 @@ Pagy 43のBootstrap helperはprotected寄りの実装なので、ここでは`se
 ```slim
 = render "shared/pagination", pagy: pagy
 ```
+
+### `app/views/shared/_search_form.html.slim`
+
+Ransack検索フォームの共通partialです。
+
+呼び出し例:
+
+```slim
+= render "shared/search_form",
+  q: @q,
+  url: demo1s_path,
+  keyword_predicate: :title_or_body_cont,
+  keyword_label: "Title / Body",
+  active_predicate: :active_eq,
+  active_label: "Active"
+```
+
+役割:
+
+- GET methodで検索条件を送る
+- `scope: :q`でRansack形式のquery parameterにする
+- keyword検索用のpredicateを呼び出し側から受け取る
+- boolean検索用のpredicateを呼び出し側から受け取る
+- Resetリンクで検索条件なし一覧へ戻す
+
+`keyword_predicate`にはRansack predicateを渡します。
+
+例:
+
+- `:title_cont`
+- `:title_or_body_cont`
+- `:name_or_description_cont`
+
+`active_predicate`はboolean絞り込み用です。boolean属性がない画面では`nil`を渡せます。
 
 ## Demo1: 通常ページCRUD
 
@@ -1060,6 +1146,39 @@ Rails generatorが渡すattributeを扱います。
 
 Rails 8.1では既に`GeneratedAttribute`になっているケースがあるため、二重parseしないようにしています。
 
+`searchable_attributes`:
+
+Ransackのkeyword検索対象にする属性を選びます。
+
+優先する型:
+
+- `string`
+- `text`
+
+たとえば`name:string description:text enabled:boolean`なら、以下のpredicateを生成します。
+
+```ruby
+name_or_description_cont
+```
+
+`keyword_predicate`:
+
+`searchable_attributes`からRansack predicate名を組み立てます。
+
+`keyword_label`:
+
+検索フォームに表示するlabelを組み立てます。
+
+`boolean_attribute`:
+
+最初のboolean属性を検索フォームのselect対象にします。
+
+たとえば`enabled:boolean`なら以下を生成します。
+
+```ruby
+enabled_eq
+```
+
 `field_input`:
 
 通常form用のinput生成文字列を返します。
@@ -1095,6 +1214,7 @@ Rails 8.1では既に`GeneratedAttribute`になっているケースがあるた
 
 - index/show/new/edit/create/update/destroyあり
 - Pagyつき一覧
+- Ransack検索つき一覧
 - HTML fallbackあり
 - Turbo Streamは`*.turbo_stream.slim`に任せる
 
@@ -1116,6 +1236,8 @@ Rails 8.1では既に`GeneratedAttribute`になっているケースがあるた
 
 通常ページ型では、create/update成功時に`main_content`をshow画面へ更新します。
 
+indexでは`shared/search_form`を使い、生成時の属性からkeyword検索predicateとboolean検索predicateを自動設定します。
+
 ### `lib/generators/crud_pattern/templates/modal/controller.rb.tt`
 
 モーダル型controllerテンプレートです。
@@ -1123,6 +1245,8 @@ Rails 8.1では既に`GeneratedAttribute`になっているケースがあるた
 生成されるcontrollerは:
 
 - index/show/new/edit/create/update/destroyあり
+- Pagyつき一覧
+- Ransack検索つき一覧
 - show/new/editは`layout: false`
 - create/update失敗時はモーダル内をTurbo Streamで更新
 - 成功時は一覧更新 + toast + modal close
@@ -1147,6 +1271,8 @@ Rails 8.1では既に`GeneratedAttribute`になっているケースがあるた
 
 `new.turbo_stream.slim`と`edit.turbo_stream.slim`は、validation error時にモーダル内フォームを差し替えるためのものです。
 
+indexでは`shared/search_form`を使います。検索後もモーダル表示リンクはそのまま使えます。
+
 ### `lib/generators/crud_pattern/templates/inline/controller.rb.tt`
 
 一覧上編集型controllerテンプレートです。
@@ -1155,6 +1281,8 @@ Rails 8.1では既に`GeneratedAttribute`になっているケースがあるた
 
 - index/create/update/destroyのみ
 - show/new/editなし
+- Pagyつき一覧
+- Ransack検索つき一覧
 - 成功時は一覧partialをTurbo Stream更新
 - 失敗時はindexをunprocessable entityで再描画
 
@@ -1171,6 +1299,8 @@ Rails 8.1では既に`GeneratedAttribute`になっているケースがあるた
 - `destroy.turbo_stream.slim`
 
 `_list.html.slim`に新規作成行と編集可能な既存行が入ります。
+
+indexでは`shared/search_form`を使います。検索結果に対して一覧上編集できます。
 
 ## Turbo Stream設計
 
