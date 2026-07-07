@@ -6,15 +6,32 @@ export default class extends Controller {
 
   connect() {
     this.modal = Modal.getOrCreateInstance(this.dialogTarget);
-    this.dialogTarget.addEventListener("hidden.bs.modal", () => {
+    this.handleHidden = () => {
       this.contentTarget.innerHTML = "";
-    });
+    };
+    this.handleDocumentClick = this.handleDocumentClick.bind(this);
+
+    this.dialogTarget.addEventListener("hidden.bs.modal", this.handleHidden);
+    document.addEventListener("click", this.handleDocumentClick);
   }
 
-  async open(event) {
-    event.preventDefault();
+  disconnect() {
+    this.dialogTarget.removeEventListener("hidden.bs.modal", this.handleHidden);
+    document.removeEventListener("click", this.handleDocumentClick);
+  }
 
-    const response = await fetch(event.currentTarget.href, {
+  handleDocumentClick(event) {
+    const trigger = event.target.closest("[data-modal-trigger]");
+
+    if (!trigger) return;
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+    event.preventDefault();
+    this.open(trigger);
+  }
+
+  async open(trigger) {
+    const response = await fetch(trigger.href, {
       headers: { Accept: "text/html" },
       credentials: "same-origin",
     });

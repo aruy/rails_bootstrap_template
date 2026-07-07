@@ -16,10 +16,10 @@ library.add(fas, far, fab);
 dom.watch();
 
 Turbo.StreamActions.close_modal = function () {
-  const modal = document.getElementById(this.getAttribute("target") || "shared-modal");
-  const controller = window.Stimulus.getControllerForElementAndIdentifier(document.body, "modal");
+  const modalControllerElement = document.getElementById("shared-modal-controller");
+  const controller = window.Stimulus.getControllerForElementAndIdentifier(modalControllerElement, "modal");
 
-  if (modal && controller) {
+  if (controller) {
     controller.close();
   }
 };

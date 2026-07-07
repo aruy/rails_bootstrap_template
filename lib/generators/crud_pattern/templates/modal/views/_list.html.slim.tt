@@ -15,9 +15,9 @@
 <% end -%>
             td.crud-table-actions
               .btn-group
-                = link_to <%= singular_name %>, class: "btn btn-sm btn-outline-secondary", data: { action: "click->modal#open" }, title: "Show" do
+                = link_to <%= singular_name %>, class: "btn btn-sm btn-outline-secondary", data: { modal_trigger: true }, title: "Show" do
                   i.fa-regular.fa-eye
-                = link_to edit_<%= singular_name %>_path(<%= singular_name %>), class: "btn btn-sm btn-outline-primary", data: { action: "click->modal#open" }, title: "Edit" do
+                = link_to edit_<%= singular_name %>_path(<%= singular_name %>), class: "btn btn-sm btn-outline-primary", data: { modal_trigger: true }, title: "Edit" do
                   i.fa-regular.fa-pen-to-square
                 = link_to <%= singular_name %>, class: "btn btn-sm btn-outline-danger", data: { turbo_method: :delete, turbo_confirm: "Delete this item?" }, title: "Delete" do
                   i.fa-regular.fa-trash-can

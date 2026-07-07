@@ -391,10 +391,16 @@ application.register("toast", ToastController)
 - `dialog`: `.modal`本体
 - `content`: `.modal-content`
 
-`open(event)`:
+`handleDocumentClick(event)`:
 
-- `event.preventDefault()`
-- link先をfetch
+- `data-modal-trigger`を持つリンクだけを拾う
+- 通常クリック以外、修飾キー付きクリック、すでにpreventされたイベントは無視する
+- 対象リンクの通常遷移を止める
+- `open(trigger)`へ渡す
+
+`open(trigger)`:
+
+- triggerの`href`をfetch
 - response HTMLをmodal contentへ挿入
 - modalをshow
 
@@ -464,7 +470,7 @@ JSは`app/assets/builds/application.js`を読みます。
 body:
 
 ```slim
-body data-controller="modal"
+body
   = render "shared/navbar"
   = render "shared/flash_message"
   = render "shared/modal"
@@ -474,7 +480,7 @@ body data-controller="modal"
 
 ポイント:
 
-- bodyに`data-controller="modal"`を付け、共通modal controllerを常駐させる
+- modal controllerは`shared/_modal.html.slim`内の共通モーダル領域だけに置く
 - Navbarは全画面共通
 - flash toastはTurbo Streamで差し替えられる
 - 共通modalは常にDOM上に置いておく
@@ -505,17 +511,20 @@ class: ["nav-link", ("active" if controller_name == "demo1s")]
 共通Bootstrap Modalです。
 
 ```slim
-#shared-modal.modal.fade data-modal-target="dialog"
-  .modal-dialog.modal-lg.modal-dialog-scrollable
-    #shared-modal-content.modal-content data-modal-target="content"
+#shared-modal-controller data-controller="modal"
+  #shared-modal.modal.fade data-modal-target="dialog"
+    .modal-dialog.modal-lg.modal-dialog-scrollable
+      #shared-modal-content.modal-content data-modal-target="content"
 ```
 
 ポイント:
 
 - `#shared-modal`はTurbo Streamの`close_modal` target
+- `#shared-modal-controller`はmodal controllerのscope
 - `#shared-modal-content`はモーダル内HTMLを差し替えるtarget
 - `data-modal-target="dialog"`はBootstrap Modal本体
 - `data-modal-target="content"`はfetchしたHTMLを入れる場所
+- `data-modal-trigger`を持つリンクをクリックしたときだけ、modal controllerがHTMLをfetchして開く
 
 モーダル型CRUDでは、show/new/editのHTMLだけをfetchしてここに表示します。
 
@@ -835,7 +844,7 @@ Demo2一覧ページです。
 Newボタン:
 
 ```slim
-data: { action: "click->modal#open" }
+data: { modal_trigger: true }
 ```
 
 これによりリンク先を通常遷移せず、modal controllerがfetchして共通モーダルへ表示します。
@@ -852,7 +861,7 @@ Demo2一覧本体です。
 
 Turbo Stream更新targetです。
 
-show/editリンクも`data-action="click->modal#open"`を持ちます。
+show/editリンクも`data-modal-trigger="true"`を持ちます。
 
 ### `app/views/demo2s/_form.html.slim`
 

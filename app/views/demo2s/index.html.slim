@@ -3,7 +3,7 @@
 .container.crud-page
   .d-flex.align-items-center.justify-content-between.mb-3
     h1.h3.mb-0 Demo2s
-    = link_to new_demo2_path, class: "btn btn-primary", data: { action: "click->modal#open" } do
+    = link_to new_demo2_path, class: "btn btn-primary", data: { modal_trigger: true } do
       i.fa-solid.fa-plus.me-1
       | New
 
