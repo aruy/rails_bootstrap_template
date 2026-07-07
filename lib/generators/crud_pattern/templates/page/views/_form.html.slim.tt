@@ -1,0 +1,20 @@
+= form_with model: <%= singular_name %>, class: "needs-validation" do |form|
+  - if <%= singular_name %>.errors.any?
+    .alert.alert-danger
+      ul.mb-0
+        - <%= singular_name %>.errors.full_messages.each do |message|
+          li = message
+<% generated_attributes.each do |attribute| -%>
+
+  .mb-3
+    = form.label :<%= attribute.name %>, class: "form-label"
+    = <%= field_input(attribute) %>
+<% end -%>
+
+  .d-flex.gap-2
+    = form.button class: "btn btn-primary" do
+      i.fa-solid.fa-floppy-disk.me-1
+      | Save
+    = link_to <%= plural_name %>_path, class: "btn btn-outline-secondary" do
+      i.fa-solid.fa-arrow-left.me-1
+      | Back

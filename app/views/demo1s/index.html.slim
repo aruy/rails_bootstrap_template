@@ -1,0 +1,10 @@
+- content_for :title, "Demo1s"
+
+.container.crud-page
+  .d-flex.align-items-center.justify-content-between.mb-3
+    h1.h3.mb-0 Demo1s
+    = link_to new_demo1_path, class: "btn btn-primary" do
+      i.fa-solid.fa-plus.me-1
+      | New
+
+  = render "list", demo1s: @demo1s, pagy: @pagy

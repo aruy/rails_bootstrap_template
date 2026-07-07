@@ -1,0 +1,26 @@
+= form_with model: demo1, class: "needs-validation" do |form|
+  - if demo1.errors.any?
+    .alert.alert-danger
+      ul.mb-0
+        - demo1.errors.full_messages.each do |message|
+          li = message
+
+  .mb-3
+    = form.label :title, class: "form-label"
+    = form.text_field :title, class: "form-control"
+
+  .mb-3
+    = form.label :body, class: "form-label"
+    = form.text_area :body, class: "form-control", rows: 5
+
+  .mb-3
+    = form.label :active, class: "form-label"
+    = form.check_box :active, class: "form-check-input"
+
+  .d-flex.gap-2
+    = form.button class: "btn btn-primary" do
+      i.fa-solid.fa-floppy-disk.me-1
+      | Save
+    = link_to demo1s_path, class: "btn btn-outline-secondary" do
+      i.fa-solid.fa-arrow-left.me-1
+      | Back

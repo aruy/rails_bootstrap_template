@@ -1,0 +1,7 @@
+- content_for :title, "Demo3s"
+
+.container.crud-page
+  .d-flex.align-items-center.justify-content-between.mb-3
+    h1.h3.mb-0 Demo3s
+
+  = render "list", demo3s: @demo3s, pagy: @pagy

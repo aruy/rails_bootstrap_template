@@ -1,0 +1,16 @@
+.modal-header
+  h1.modal-title.fs-5 <%= class_name %>
+  button.btn-close type="button" data-bs-dismiss="modal" aria-label="Close"
+.modal-body
+  dl.row.mb-0
+<% generated_attributes.each do |attribute| -%>
+    dt.col-sm-3 <%= attribute.name.humanize %>
+    dd.col-sm-9 = @<%= singular_name %>.<%= attribute.name %>
+<% end -%>
+.modal-footer
+  button.btn.btn-outline-secondary type="button" data-bs-dismiss="modal"
+    i.fa-solid.fa-xmark.me-1
+    | Close
+  = link_to edit_<%= singular_name %>_path(@<%= singular_name %>), class: "btn btn-primary", data: { action: "click->modal#open" } do
+    i.fa-regular.fa-pen-to-square.me-1
+    | Edit

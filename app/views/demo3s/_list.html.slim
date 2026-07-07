@@ -1,0 +1,41 @@
+#demo3s_list
+  .table-responsive
+    table.table.table-hover.align-middle
+      thead.table-light
+        tr
+          th scope="col" Title
+          th scope="col" Body
+          th scope="col" Active
+          th.crud-table-actions scope="col"
+      tbody
+        - form_id = "new_demo3_inline_form"
+        tr.table-light
+          td = text_field_tag "demo3[title]", nil, form: form_id, class: "form-control crud-inline-input"
+          td = text_area_tag "demo3[body]", nil, form: form_id, class: "form-control crud-inline-input", rows: 2
+          td = check_box_tag "demo3[active]", "1", false, form: form_id, class: "form-check-input"
+          td.crud-table-actions
+            = form_with model: Demo3.new, url: demo3s_path, id: form_id, class: "d-inline" do |form|
+              = form.button class: "btn btn-sm btn-primary" do
+                i.fa-solid.fa-plus.me-1
+                | Add
+
+        - demo3s.each do |demo3|
+          - form_id = dom_id(demo3, :inline_form)
+          tr
+            td = text_field_tag "demo3[title]", demo3.title, form: form_id, class: "form-control crud-inline-input"
+            td = text_area_tag "demo3[body]", demo3.body, form: form_id, class: "form-control crud-inline-input", rows: 2
+            td
+              = hidden_field_tag "demo3[active]", "0", form: form_id
+              = check_box_tag "demo3[active]", "1", demo3.active, form: form_id, class: "form-check-input"
+            td.crud-table-actions
+              .d-flex.gap-1
+                = form_with model: demo3, id: form_id, class: "d-inline" do
+                  = button_tag type: "submit", class: "btn btn-sm btn-outline-primary", title: "Save" do
+                    i.fa-solid.fa-floppy-disk
+                = link_to demo3, class: "btn btn-sm btn-outline-danger", data: { turbo_method: :delete, turbo_confirm: "Delete this item?" }, title: "Delete" do
+                  i.fa-regular.fa-trash-can
+        - if demo3s.empty?
+          tr
+            td.crud-empty-state.text-body-secondary colspan="4" No records found.
+
+  = render "shared/pagination", pagy: pagy

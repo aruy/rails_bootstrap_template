@@ -1,0 +1,5 @@
+- content_for :title, "New <%= class_name %>"
+
+.container.crud-page
+  h1.h3.mb-3 New <%= class_name %>
+  = render "form", <%= singular_name %>: @<%= singular_name %>

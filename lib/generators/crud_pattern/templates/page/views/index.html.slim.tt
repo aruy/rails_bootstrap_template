@@ -1,0 +1,10 @@
+- content_for :title, "<%= plural_name.titleize %>"
+
+.container.crud-page
+  .d-flex.align-items-center.justify-content-between.mb-3
+    h1.h3.mb-0 <%= plural_name.titleize %>
+    = link_to new_<%= singular_name %>_path, class: "btn btn-primary" do
+      i.fa-solid.fa-plus.me-1
+      | New
+
+  = render "list", <%= plural_name %>: @<%= plural_name %>, pagy: @pagy

@@ -1,0 +1,66 @@
+class <%= plural_name.camelize %>Controller < ApplicationController
+  before_action :set_<%= singular_name %>, only: %i[ show edit update destroy ]
+
+  def index
+    load_<%= plural_name %>
+  end
+
+  def show
+  end
+
+  def new
+    @<%= singular_name %> = <%= class_name %>.new
+  end
+
+  def edit
+  end
+
+  def create
+    @<%= singular_name %> = <%= class_name %>.new(<%= singular_name %>_params)
+
+    if @<%= singular_name %>.save
+      respond_to do |format|
+        format.html { redirect_to @<%= singular_name %>, notice: "<%= class_name %> was successfully created." }
+        format.turbo_stream { flash.now[:notice] = "<%= class_name %> was successfully created." }
+      end
+    else
+      render :new, status: :unprocessable_entity
+    end
+  end
+
+  def update
+    if @<%= singular_name %>.update(<%= singular_name %>_params)
+      respond_to do |format|
+        format.html { redirect_to @<%= singular_name %>, notice: "<%= class_name %> was successfully updated." }
+        format.turbo_stream { flash.now[:notice] = "<%= class_name %> was successfully updated." }
+      end
+    else
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
+  def destroy
+    @<%= singular_name %>.destroy!
+    respond_to do |format|
+      format.html { redirect_to <%= plural_name %>_path, notice: "<%= class_name %> was successfully deleted.", status: :see_other }
+      format.turbo_stream do
+        load_<%= plural_name %>
+        flash.now[:notice] = "<%= class_name %> was successfully deleted."
+      end
+    end
+  end
+
+  private
+
+    def set_<%= singular_name %>
+      @<%= singular_name %> = <%= class_name %>.find(params[:id])
+    end
+
+    def load_<%= plural_name %>
+      @pagy, @<%= plural_name %> = pagy(:offset, <%= class_name %>.order(created_at: :desc), limit: 10)
+    end
+
+    def <%= singular_name %>_params
+      params.require(:<%= singular_name %>).permit(<%= permitted_attributes %>)
+    end
+end

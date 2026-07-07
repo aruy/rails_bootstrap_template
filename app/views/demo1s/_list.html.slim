@@ -1,0 +1,28 @@
+#demo1s_list
+  .table-responsive
+    table.table.table-hover.align-middle
+      thead.table-light
+        tr
+          th scope="col" Title
+          th scope="col" Body
+          th scope="col" Active
+          th.crud-table-actions scope="col"
+      tbody
+        - demo1s.each do |demo1|
+          tr
+            td = demo1.title
+            td = demo1.body
+            td = demo1.active
+            td.crud-table-actions
+              .btn-group
+                = link_to demo1, class: "btn btn-sm btn-outline-secondary", title: "Show" do
+                  i.fa-regular.fa-eye
+                = link_to edit_demo1_path(demo1), class: "btn btn-sm btn-outline-primary", title: "Edit" do
+                  i.fa-regular.fa-pen-to-square
+                = link_to demo1, class: "btn btn-sm btn-outline-danger", data: { turbo_method: :delete, turbo_confirm: "Delete this item?" }, title: "Delete" do
+                  i.fa-regular.fa-trash-can
+        - if demo1s.empty?
+          tr
+            td.crud-empty-state.text-body-secondary colspan="4" No records found.
+
+  = render "shared/pagination", pagy: pagy

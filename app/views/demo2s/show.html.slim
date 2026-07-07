@@ -1,0 +1,18 @@
+.modal-header
+  h1.modal-title.fs-5 Demo2
+  button.btn-close type="button" data-bs-dismiss="modal" aria-label="Close"
+.modal-body
+  dl.row.mb-0
+    dt.col-sm-3 Title
+    dd.col-sm-9 = @demo2.title
+    dt.col-sm-3 Body
+    dd.col-sm-9 = @demo2.body
+    dt.col-sm-3 Active
+    dd.col-sm-9 = @demo2.active
+.modal-footer
+  button.btn.btn-outline-secondary type="button" data-bs-dismiss="modal"
+    i.fa-solid.fa-xmark.me-1
+    | Close
+  = link_to edit_demo2_path(@demo2), class: "btn btn-primary", data: { action: "click->modal#open" } do
+    i.fa-regular.fa-pen-to-square.me-1
+    | Edit

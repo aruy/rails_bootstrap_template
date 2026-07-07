@@ -1,0 +1,3 @@
+- if pagy.last > 1
+  .d-flex.justify-content-center.mt-3
+    == pagy.send(:bootstrap_series_nav, classes: "pagination pagination-sm mb-0")

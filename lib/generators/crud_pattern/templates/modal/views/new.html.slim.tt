@@ -1,0 +1,5 @@
+.modal-header
+  h1.modal-title.fs-5 New <%= class_name %>
+  button.btn-close type="button" data-bs-dismiss="modal" aria-label="Close"
+.modal-body
+  = render "form", <%= singular_name %>: @<%= singular_name %>

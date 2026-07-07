@@ -1,0 +1,17 @@
+.crud-page {
+  padding-block: 2rem;
+}
+
+.crud-table-actions {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.crud-inline-input {
+  min-width: 10rem;
+}
+
+.crud-empty-state {
+  padding-block: 3rem;
+  text-align: center;
+}
