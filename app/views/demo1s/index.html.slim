@@ -7,5 +7,5 @@
       i.fa-solid.fa-plus.me-1
       | New
 
-  = render "shared/search_form", q: @q, url: demo1s_path, keyword_predicate: :title_or_body_cont, keyword_label: "Title / Body", active_predicate: :active_eq, active_label: "Active"
+  = render "search_form", q: @q
   = render "list", demo1s: @demo1s, pagy: @pagy

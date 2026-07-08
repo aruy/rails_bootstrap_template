@@ -640,39 +640,39 @@ Pagy 43のBootstrap helperはprotected寄りの実装なので、ここでは`se
 = render "shared/pagination", pagy: pagy
 ```
 
-### `app/views/shared/_search_form.html.slim`
+### `app/views/*/_search_form.html.slim`
 
-Ransack検索フォームの共通partialです。
-
-呼び出し例:
-
-```slim
-= render "shared/search_form",
-  q: @q,
-  url: demo1s_path,
-  keyword_predicate: :title_or_body_cont,
-  keyword_label: "Title / Body",
-  active_predicate: :active_eq,
-  active_label: "Active"
-```
-
-役割:
-
-- GET methodで検索条件を送る
-- `scope: :q`でRansack形式のquery parameterにする
-- keyword検索用のpredicateを呼び出し側から受け取る
-- boolean検索用のpredicateを呼び出し側から受け取る
-- Resetリンクで検索条件なし一覧へ戻す
-
-`keyword_predicate`にはRansack predicateを渡します。
+Ransack検索フォームは各CRUD配下に置きます。
 
 例:
 
-- `:title_cont`
-- `:title_or_body_cont`
-- `:name_or_description_cont`
+```text
+app/views/demo1s/_search_form.html.slim
+app/views/demo2s/_search_form.html.slim
+app/views/demo3s/_search_form.html.slim
+```
 
-`active_predicate`はboolean絞り込み用です。boolean属性がない画面では`nil`を渡せます。
+indexからは以下のように呼びます。
+
+```slim
+= render "search_form", q: @q
+```
+
+検索フォームを`shared`に置かない理由:
+
+- 実アプリでは検索項目が画面ごとに違う
+- label、placeholder、select候補、日付範囲、関連modelのselectなどが画面固有になる
+- 共通化すると引数が増え、partialの見通しが悪くなる
+- ひな形としては「各CRUDが自分の検索フォームを持つ」方が編集しやすい
+
+各検索フォームで共通して守る方針:
+
+- GET methodで検索条件を送る
+- `scope: :q`でRansack形式のquery parameterにする
+- 現在値は`params[:q]`から復元する
+- Resetリンクで検索条件なし一覧へ戻す
+
+Demoの検索フォームは同じ項目ですが、あえて各CRUD配下に分けています。実装時はこのpartialを画面ごとの検索条件に合わせて直接編集します。
 
 ## Demo1: 通常ページCRUD
 
@@ -1298,6 +1298,7 @@ enabled_eq
 
 - `_form.html.slim`
 - `_list.html.slim`
+- `_search_form.html.slim`
 - `index.html.slim`
 - `show.html.slim`
 - `new.html.slim`
@@ -1308,7 +1309,7 @@ enabled_eq
 
 通常ページ型では、create/update成功時に`main_content`をshow画面へ更新します。
 
-indexでは`shared/search_form`を使い、生成時の属性からkeyword検索predicateとboolean検索predicateを自動設定します。
+indexでは同じCRUD配下の`_search_form.html.slim`を使います。生成時の属性からkeyword検索predicateとboolean検索predicateを自動設定しますが、実装時は画面ごとの検索条件に合わせて編集する前提です。
 
 ### `lib/generators/crud_pattern/templates/modal/controller.rb.tt`
 
@@ -1331,6 +1332,7 @@ indexでは`shared/search_form`を使い、生成時の属性からkeyword検索
 
 - `_form.html.slim`
 - `_list.html.slim`
+- `_search_form.html.slim`
 - `index.html.slim`
 - `show.html.slim`
 - `new.html.slim`
@@ -1343,7 +1345,7 @@ indexでは`shared/search_form`を使い、生成時の属性からkeyword検索
 
 `new.turbo_stream.slim`と`edit.turbo_stream.slim`は、validation error時にモーダル内フォームを差し替えるためのものです。
 
-indexでは`shared/search_form`を使います。検索後もモーダル表示リンクはそのまま使えます。
+indexでは同じCRUD配下の`_search_form.html.slim`を使います。検索後もモーダル表示リンクはそのまま使えます。
 
 ### `lib/generators/crud_pattern/templates/inline/controller.rb.tt`
 
@@ -1365,6 +1367,7 @@ indexでは`shared/search_form`を使います。検索後もモーダル表示�
 主な生成物:
 
 - `_list.html.slim`
+- `_search_form.html.slim`
 - `index.html.slim`
 - `create.turbo_stream.slim`
 - `update.turbo_stream.slim`
@@ -1372,7 +1375,7 @@ indexでは`shared/search_form`を使います。検索後もモーダル表示�
 
 `_list.html.slim`に新規作成行と編集可能な既存行が入ります。
 
-indexでは`shared/search_form`を使います。検索結果に対して一覧上編集できます。
+indexでは同じCRUD配下の`_search_form.html.slim`を使います。検索結果に対して一覧上編集できます。
 
 ## Turbo Stream設計
 
