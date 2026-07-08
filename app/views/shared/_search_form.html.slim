@@ -1,17 +1,20 @@
 = form_with url: url, scope: :q, method: :get, class: "row g-2 align-items-end mb-3", data: { turbo_frame: "_top" } do |form|
   - keyword_predicate = local_assigns.fetch(:keyword_predicate)
   - keyword_label = local_assigns.fetch(:keyword_label, "Keyword")
-  - keyword_value = q.public_send(keyword_predicate) if q.respond_to?(keyword_predicate)
   - active_predicate = local_assigns[:active_predicate]
   - active_label = local_assigns.fetch(:active_label, "Active")
-  - active_value = q.public_send(active_predicate) if active_predicate && q.respond_to?(active_predicate)
+  - search_params = params[:q].presence || {}
+  - search_params = search_params.to_unsafe_h if search_params.respond_to?(:to_unsafe_h)
+  - keyword_value = search_params[keyword_predicate.to_s]
+  - keyword_value = q.public_send(keyword_predicate) if keyword_value.blank? && q.respond_to?(keyword_predicate)
+  - active_value = search_params[active_predicate.to_s].to_s if active_predicate
   .col-12.col-md-6
     = form.label keyword_predicate, keyword_label, class: "form-label"
     = form.search_field keyword_predicate, value: keyword_value, class: "form-control", placeholder: "Search keyword"
   - if active_predicate
     .col-12.col-md-3
       = form.label active_predicate, active_label, class: "form-label"
-      = form.select active_predicate, [["All", ""], ["Yes", true], ["No", false]], { selected: active_value }, class: "form-select"
+      = form.select active_predicate, [["All", ""], ["Yes", "true"], ["No", "false"]], { selected: active_value }, class: "form-select"
   .col-12.col-md-auto
     = form.button class: "btn btn-outline-primary w-100" do
       i.fa-solid.fa-magnifying-glass.me-1
